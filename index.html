@@ -256,12 +256,23 @@ function line(x){
   if(x.tipo==="u"){ const p=P(x.id); return {t:`${p.nombre} ${x.ml} ml`, s:"", unit: x.ml===5?p.p5:p.p10}; }
   const a=P(x.a), b=P(x.b); return {t:"Promo Navidad 2 × 5 ml", s:`${a.nombre} + ${b.nombre}`, unit: Math.min(PROMO_PRECIO, a.p5+b.p5)};
 }
-function total(){ return cart.reduce((s,x) => s + line(x).unit * x.q, 0); }
+/** Promo automática: cada 2 decants de 5 ml sueltos del carrito pagan como máximo PROMO_PRECIO (se emparejan los más caros) */
+function promoAuto(){
+  const ps = [];
+  cart.forEach(x => { if(x.tipo==="u" && x.ml===5) for(let k=0;k<x.q;k++) ps.push(P(x.id).p5); });
+  ps.sort((a,b) => b-a);
+  let d = 0;
+  for(let i=0;i+1<ps.length;i+=2) d += Math.max(0, ps[i]+ps[i+1]-PROMO_PRECIO);
+  return d;
+}
+function total(){ return cart.reduce((s,x) => s + line(x).unit * x.q, 0) - promoAuto(); }
 function render(){
   const n = cart.reduce((s,x)=>s+x.q,0);
   $("cnt").textContent = n; $("cnt").style.display = n ? "inline-flex" : "none";
   $("items").innerHTML = cart.length ? cart.map((x,i) => { const l=line(x); return `<div class="it"><div class="n">${l.t}${l.s?`<small>${l.s}</small>`:""}<small>${clp(l.unit)} c/u</small></div>
     <button onclick="qty(${i},-1)" aria-label="Quitar uno">−</button><b>${x.q}</b><button onclick="qty(${i},1)" aria-label="Agregar uno">+</button></div>`; }).join("") : `<p class="empty">Tu pedido está vacío.<br>Agrega perfumes o la promo de Navidad.</p>`;
+  const pd = promoAuto();
+  if(pd>0) $("items").innerHTML += `<div class="it" style="border-color:#5b2430;background:#2a1016"><div class="n">🎄 Promo Navidad aplicada<small>2 × 5 ml por máx. ${clp(PROMO_PRECIO)}</small></div><b style="color:#6fe39b">−${clp(pd)}</b></div>`;
   $("total").textContent = clp(total());
   $("pedir").disabled = !cart.length;
 }
@@ -270,7 +281,8 @@ function openCart(){ $("drawer").classList.add("open"); $("ov").style.display="b
 function closeCart(){ $("drawer").classList.remove("open"); $("ov").style.display="none"; }
 function mensaje(){
   const ls = cart.map(x => { const l=line(x); return `• ${x.q} × ${l.t}${l.s?` (${l.s})`:""} = ${clp(l.unit*x.q)}`; }).join("\n");
-  return `¡Hola Nota Cero! Quiero hacer este pedido:\n${ls}\nTotal: ${clp(total())}\n\nNombre: ${$("nombre").value||"-"}\nEntrega: ${$("entrega").value}\nComuna/estación: ${$("lugar").value||"-"}\nPago: ${$("pago").value}${$("coment").value?`\nComentario: ${$("coment").value}`:""}`;
+  const pd = promoAuto();
+  return `¡Hola Nota Cero! Quiero hacer este pedido:\n${ls}${pd>0?`\n• Promo Navidad aplicada: −${clp(pd)}`:""}\nTotal: ${clp(total())}\n\nNombre: ${$("nombre").value||"-"}\nEntrega: ${$("entrega").value}\nComuna/estación: ${$("lugar").value||"-"}\nPago: ${$("pago").value}${$("coment").value?`\nComentario: ${$("coment").value}`:""}`;
 }
 async function copiar(solo){
   const m = mensaje(); $("msg").textContent = m;
