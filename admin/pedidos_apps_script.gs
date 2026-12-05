@@ -54,3 +54,13 @@ function doGet(e) {
 
 /** Ejecútala una vez desde el editor para autorizar el acceso a la hoja y crear la pestaña Pedidos */
 function prepararHoja() { hoja_(); }
+
+/** Crea una clave al azar para el panel admin, la guarda (ADMIN_KEY) y la anota en la pestaña "Clave panel" de la hoja. */
+function crearClave() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let k = ''; for (let i = 0; i < 10; i++) k += abc[Math.floor(Math.random() * abc.length)];
+  PropertiesService.getScriptProperties().setProperty('ADMIN_KEY', k);
+  const ss = SpreadsheetApp.openById(HOJA_ID);
+  const sh = ss.getSheetByName('Clave panel') || ss.insertSheet('Clave panel');
+  sh.clear(); sh.getRange('A1:B3').setValues([['Clave del panel admin', k], ['Panel', 'https://notacero.github.io/?admin=true'], ['Para cambiarla', 'vuelve a ejecutar crearClave en Apps Script']]);
+}
