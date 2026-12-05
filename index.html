@@ -113,6 +113,39 @@ footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--dim);fon
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 .hero p.lead{color:var(--dim);margin:14px 0 20px;font-size:17px}
+/* quiz */
+.quiz{background:linear-gradient(160deg,#141a2c,#151518 65%);border:1px solid #26314f;border-radius:22px;padding:22px}
+.qprog{display:flex;gap:6px;margin:4px 0 14px}.qprog i{flex:1;height:5px;border-radius:3px;background:#2a2a2f}.qprog i.on{background:var(--blue)}
+.qq{font-size:20px;font-weight:800;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:800px){.opts{grid-template-columns:repeat(4,1fr)}}
+.opt{background:#0f0f12;border:1px solid var(--line);border-radius:14px;padding:14px 10px;color:var(--cream);font:inherit;font-weight:700;cursor:pointer;text-align:center;line-height:1.25}
+.opt span{display:block;font-size:26px;margin-bottom:4px}
+.opt:hover{border-color:var(--blue)}
+.qres{display:grid;gap:14px}
+@media(min-width:800px){.qres{grid-template-columns:200px 1fr;align-items:center}}
+.qres img{width:100%;max-width:200px;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#fff}
+.qres .why{color:var(--dim);font-size:14px}
+.link{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}
+/* entregas, reseñas y proceso */
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:800px){.gal{grid-template-columns:repeat(4,1fr)}}
+.gal figure{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gal img{width:100%;height:auto;aspect-ratio:9/14;object-fit:cover;display:block}
+.gal figcaption{padding:8px 10px;font-size:13px;color:var(--dim)}
+.review{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;max-width:640px}
+.review img{width:100%;height:auto;border-radius:12px;display:block}
+.review b{color:var(--gold2)}
+.stars{color:var(--gold);letter-spacing:2px}
+.proc{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:800px){.proc{grid-template-columns:repeat(4,1fr)}}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pc img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
+.pc div{padding:10px 12px}.pc h3{font-size:15px;margin-bottom:3px}.pc p{font-size:13px;color:var(--dim)}
+.spr{font-size:11px;color:var(--dim);font-weight:400}
+.add2{margin-top:6px;width:100%;background:transparent;color:var(--cream);border:1px solid var(--line);border-radius:10px;padding:9px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
+nav.mini{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+nav.mini a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--dim);text-decoration:none}
 </style>
 </head>
 <body>
@@ -131,10 +164,20 @@ footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--dim);fon
       <h1>Perfumes de hombre <em>100% originales</em> en 5 y 10 ml</h1>
       <p class="lead">Prueba ese perfume viral que viste en TikTok sin pagar el frasco completo, o regálalo. Cada decant va en su bolsita holográfica con la etiqueta del perfume.</p>
       <div class="pills"><span class="pill">🧴 Desde $3.000</span><span class="pill">🎁 Listo para regalar</span><span class="pill">📍 Santiago</span></div>
-      <div class="cta"><a class="btn" href="#promo">🎄 Ver promo: 2 × 5 ml por $8.000</a><a class="btn alt" href="#catalogo">Ver los perfumes</a></div>
+      <div class="cta"><a class="btn" href="#quiz">✨ ¿Cuál es el mío? (3 clics)</a><a class="btn alt" href="#promo">🎄 Promo 2 × 5 ml por $8.000</a></div>
     </div>
     <div class="img"><img src="img/grupo.jpg" alt="Frascos originales de Amber Oud Gold, Nitro Red, Club de Nuit Bling y Liquid Brun" width="900" height="506"></div>
   </div>
+  <nav class="mini" aria-label="Secciones"><a href="#quiz">✨ Quiz</a><a href="#promo">🎄 Promo</a><a href="#catalogo">🧴 Catálogo</a><a href="#entregas">📦 Entregas reales</a><a href="#higiene">🧤 Higiene</a><a href="#faq">❓ Preguntas</a></nav>
+
+  <section id="quiz">
+    <div class="quiz" aria-live="polite">
+      <h2>¿Cuál perfume es para ti?</h2>
+      <p class="sub" style="margin-bottom:6px">3 clics y te recomiendo uno en 10 segundos.</p>
+      <div class="qprog"><i></i><i></i><i></i></div>
+      <div id="qbox"></div>
+    </div>
+  </section>
 
   <section id="promo">
     <div class="promo">
@@ -153,14 +196,35 @@ footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--dim);fon
 
   <section id="catalogo">
     <h2>Catálogo</h2>
-    <p class="sub">Decants de perfumes de hombre originales. Elige 5 o 10 ml y agrégalo a tu pedido.</p>
+    <p class="sub">Decants de perfumes de hombre originales. <b style="color:var(--cream)">5 ml ≈ 65+ sprays</b> · <b style="color:var(--cream)">10 ml ≈ 130+ sprays</b>. Y la promo: 2 × 5 ml por $8.000.</p>
     <div class="grid" id="grid"></div>
   </section>
 
-  <section>
-    <h2>Así te llega</h2>
-    <p class="sub">Cada decant va en su bolsita con cierre y ventana holográfica, con la etiqueta del perfume. Listo para regalar.</p>
-    <div style="max-width:420px;border-radius:20px;overflow:hidden;border:1px solid var(--line)"><img src="img/empaque.jpg" alt="Decant de Amber Oud Gold en su bolsita holográfica" width="900" height="1599" loading="lazy" style="width:100%;height:auto;display:block"></div>
+  <section id="entregas">
+    <h2>Entregas reales 📦</h2>
+    <p class="sub">Pedidos entregados de verdad en el colegio, en su bolsita holográfica con la etiqueta del perfume.</p>
+    <div class="gal">
+      <figure><img src="img/entrega_liquid.jpg" alt="Decant de Liquid Brun entregado en su bolsita holográfica" loading="lazy" width="720" height="1279"><figcaption>Liquid Brun · entregado en el colegio</figcaption></figure>
+      <figure><img src="img/entrega_nitro.jpg" alt="Decant de Nitro Red Intensely en la mano del cliente" loading="lazy" width="720" height="1279"><figcaption>Nitro Red · entregado en el colegio</figcaption></figure>
+      <figure><img src="img/proc_bolsita.jpg" alt="Promo de Nitro Red y Amber Oud Gold sellada en bolsita holográfica" loading="lazy" width="720" height="1280"><figcaption>Promo 2 × 5 ml lista para entregar</figcaption></figure>
+      <figure><img src="img/empaque.jpg" alt="Decant de Amber Oud Gold en su bolsita holográfica" loading="lazy" width="900" height="1599"><figcaption>Así te llega: listo para regalar</figcaption></figure>
+    </div>
+    <div class="review" style="margin-top:16px">
+      <div class="stars" aria-label="5 de 5">★★★★★</div>
+      <img src="img/resena_alexander.jpg" alt="Mensaje de cliente: muy rico los perfumes, recomendado al 100%, sigue trayendo y sí o sí te compraré más" loading="lazy" width="1095" height="117">
+      <p class="note"><b>Alexander</b> · compró la promo Nitro Red + Amber Oud Gold · mensaje real por Instagram</p>
+    </div>
+  </section>
+
+  <section id="higiene">
+    <h2>Higiene y preparación 🧤</h2>
+    <p class="sub">Así preparo cada decant, sin trucos.</p>
+    <div class="proc">
+      <div class="pc"><img src="img/proc_guantes.jpg" alt="Decant de Rave Now sostenido con guantes desechables" loading="lazy" width="720" height="1280"><div><h3>✅ 100% originales</h3><p>Sale directo del frasco original. Nada de imitaciones ni "inspirados en".</p></div></div>
+      <div class="pc"><img src="img/proc_jeringa.jpg" alt="Jeringa sacando perfume del frasco original con guantes" loading="lazy" width="720" height="1280"><div><h3>💉 Jeringa de precisión</h3><p>Una jeringa limpia para cada perfume: los aromas nunca se mezclan.</p></div></div>
+      <div class="pc"><img src="img/proc_etiqueta.jpg" alt="Poniendo la etiqueta del perfume al decant con guantes" loading="lazy" width="720" height="1280"><div><h3>🧤 Siempre con guantes</h3><p>Todo se manipula con guantes desechables, en frasquito de vidrio con atomizador.</p></div></div>
+      <div class="pc"><img src="img/proc_bolsita.jpg" alt="Decants sellados en bolsita holográfica con su etiqueta" loading="lazy" width="720" height="1280"><div><h3>✨ Sellado y etiquetado</h3><p>Bolsita holográfica con cierre y la etiqueta con el nombre del perfume.</p></div></div>
+    </div>
   </section>
 
   <section>
@@ -173,8 +237,9 @@ footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--dim);fon
     </div>
   </section>
 
-  <section>
+  <section id="faq">
     <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Cuánto dura un decant?</summary><p>Un decant de 5 ml trae unos 65 sprays o más, y uno de 10 ml unos 130 o más. Con 2 o 3 sprays al día, te dura semanas.</p></details>
     <details><summary>¿Qué es un decant?</summary><p>Es perfume sacado de su frasco original y pasado a un atomizador más chico (5 o 10 ml). Es el mismo perfume, solo que en menos cantidad.</p></details>
     <details><summary>¿Son originales?</summary><p>Sí. Todos salen de frascos originales sellados. No vendemos imitaciones ni "inspirados en".</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia o en efectivo. Te paso los datos al confirmar tu pedido por Instagram.</p></details>
@@ -199,13 +264,13 @@ footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--dim);fon
     <p class="note">El envío a domicilio se cobra aparte según la comuna.</p>
     <div><label for="nombre">Tu nombre</label><input id="nombre" placeholder="Ej: Tomás" autocomplete="given-name"></div>
     <div><label for="entrega">¿Cómo lo recibes?</label>
-      <select id="entrega"><option>En el metro (te digo estación)</option><option>Envío a mi casa</option><option>En el colegio</option></select></div>
+      <select id="entrega"><option>Punto en Metro (te digo estación)</option><option>En el colegio</option><option>Envío a domicilio</option></select></div>
     <div><label for="lugar">Comuna o estación de metro</label><input id="lugar" placeholder="Ej: Quilicura / Metro Los Libertadores"></div>
     <div><label for="pago">Pago</label><select id="pago"><option>Transferencia</option><option>Efectivo al recibir</option></select></div>
     <div><label for="coment">Comentario (opcional)</label><textarea id="coment" rows="2" placeholder="Ej: es para regalo, ¿me lo puedes envolver?"></textarea></div>
   </div>
   <div class="df">
-    <button class="btn" id="pedir" onclick="pedir()">Pedir por Instagram</button>
+    <button class="btn" id="pedir" onclick="pedir()">📲 Copiar pedido y abrir Instagram</button>
     <button class="btn alt" onclick="copiar(true)">Solo copiar el pedido</button>
   </div>
 </aside>
@@ -229,6 +294,16 @@ const PERFUMES = [
   { id:"bling",  nombre:"Club de Nuit Bling",  marca:"Armaf",         desc:"Frutal y dulce.", p5:4500, p10:8000, img:"img/bling.jpg", notas:["Cítricos","Acorde floral · Stardust","Vainilla · Maderas suaves"], stock:true },
   { id:"rave",   nombre:"Rave Now",            marca:"Lattafa",       desc:"Fresco, frutal y con mucha presencia.", p5:3000, p10:4500, img:"img/rave.jpg", contain:true, notas:["Piña · Bergamota · Grosella negra · Manzana","Abedul · Jazmín · Pachulí · Rosa","Musgo de roble · Almizcle · Ámbar gris"], stock:true },
 ];
+/* Quiz: cuánto calza cada perfume con cada respuesta (0 a 3). Edita aquí si cambias el catálogo. */
+const PERFIL = {
+  vulcan:{ ocasion:{verano:3, noche:1, colegio:2, cita:1}, estilo:{fresco:3, dulce:1, madera:0, especiado:2} },
+  nitro: { ocasion:{verano:1, noche:3, colegio:1, cita:2}, estilo:{fresco:1, dulce:1, madera:3, especiado:1} },
+  amber: { ocasion:{verano:0, noche:2, colegio:1, cita:3}, estilo:{fresco:0, dulce:3, madera:2, especiado:0} },
+  liquid:{ ocasion:{verano:0, noche:3, colegio:1, cita:3}, estilo:{fresco:0, dulce:3, madera:1, especiado:3} },
+  bling: { ocasion:{verano:1, noche:2, colegio:2, cita:2}, estilo:{fresco:1, dulce:3, madera:1, especiado:0} },
+  rave:  { ocasion:{verano:3, noche:1, colegio:3, cita:1}, estilo:{fresco:3, dulce:1, madera:1, especiado:0} },
+};
+const SPRAYS = { 5:"65+ sprays", 10:"130+ sprays" };
 const PROMO_PRECIO = 8000;            // precio máximo de la promo 2 × 5 ml
 const INSTAGRAM = "notacero.decants"; // cuenta que recibe los pedidos
 /* ========================================================================= */
@@ -243,8 +318,9 @@ function cardHTML(p){
   return `<article class="card"><div class="ph ${p.contain?'contain':''}"><img src="${p.img}" alt="Decant de ${p.nombre} de ${p.marca}" loading="lazy"></div>
   <div class="in"><span class="br">${p.marca}</span><h3>${p.nombre}</h3><p class="ds">${p.desc}</p>
   <details class="notas"><summary>Ver notas</summary><ul><li><b>Salida</b>${p.notas[0]}</li><li><b>Corazón</b>${p.notas[1]}</li><li><b>Fondo</b>${p.notas[2]}</li></ul></details>
-  <div class="sz" data-id="${p.id}" role="group" aria-label="Tamaño de ${p.nombre}"><button class="on" aria-pressed="true" data-ml="5">5 ml<small>${clp(p.p5)}</small></button><button aria-pressed="false" data-ml="10">10 ml<small>${clp(p.p10)}</small></button></div>
-  <button class="add" onclick="addItem('${p.id}')">Agregar al pedido</button></div></article>`;
+  <div class="sz" data-id="${p.id}" role="group" aria-label="Tamaño de ${p.nombre}"><button class="on" aria-pressed="true" data-ml="5">5 ml<small>${clp(p.p5)}</small><span class="spr">${SPRAYS[5]}</span></button><button aria-pressed="false" data-ml="10">10 ml<small>${clp(p.p10)}</small><span class="spr">${SPRAYS[10]}</span></button></div>
+  <button class="add" onclick="addItem('${p.id}')">Agregar al pedido</button>
+  <button class="add2" onclick="addItem('${p.id}',true)">📲 Pedir por Instagram</button></div></article>`;
 }
 $("grid").innerHTML = disp.map(cardHTML).join("");
 document.querySelectorAll(".sz").forEach(g => g.addEventListener("click", e => {
@@ -254,12 +330,53 @@ document.querySelectorAll(".sz").forEach(g => g.addEventListener("click", e => {
 ["p1","p2"].forEach((s,i) => { $(s).innerHTML = disp.map(p => `<option value="${p.id}">${p.nombre} (5 ml)</option>`).join(""); $(s).selectedIndex = Math.min(i, disp.length-1); });
 
 function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1600); }
-function addItem(id){
-  const ml = +document.querySelector(`.sz[data-id="${id}"] .on`).dataset.ml;
+function addItem(id, ir, mlForzado){
+  const ml = mlForzado || +document.querySelector(`.sz[data-id="${id}"] .on`).dataset.ml;
   const ex = cart.find(x => x.tipo==="u" && x.id===id && x.ml===ml);
   if(ex) ex.q++; else cart.push({tipo:"u", id, ml, q:1});
   save(); toast("✓ Agregado al pedido");
+  if(ir) openCart();
 }
+function addPromoPar(a, b, ir){
+  [a,b] = [a,b].sort();
+  const ex = cart.find(x => x.tipo==="p" && x.a===a && x.b===b);
+  if(ex) ex.q++; else cart.push({tipo:"p", a, b, q:1});
+  save(); toast("🎄 Promo agregada");
+  if(ir) openCart();
+}
+
+/* ===== QUIZ OLFATIVO (3 clics) ===== */
+const QUIZ = [
+  { k:"ocasion", q:"1. ¿Para cuándo lo quieres?", o:[["verano","☀️","Verano / día a día"],["noche","🌙","Carrete / noche"],["colegio","🎒","Colegio / U"],["cita","❤️","Una cita"]] },
+  { k:"estilo",  q:"2. ¿Qué aroma te gusta?",     o:[["fresco","🍋","Fresco / cítrico"],["dulce","🍯","Dulce / adictivo"],["madera","🪵","Amaderado / elegante"],["especiado","🌶️","Especiado"]] },
+  { k:"formato", q:"3. ¿Qué formato?",            o:[["5","🧪","Decant 5 ml"],["10","🧴","Decant 10 ml"],["promo","🎁","Promo 2 × $8.000"],["nose","🤔","No sé, recomiéndame"]] },
+];
+let qa = {};
+function quizPaso(i){
+  document.querySelectorAll(".qprog i").forEach((el,j) => el.classList.toggle("on", j < i || (i===3)));
+  if(i === 3) return quizResultado();
+  const Q = QUIZ[i];
+  $("qbox").innerHTML = `<div class="qq">${Q.q}</div><div class="opts">${Q.o.map(([v,e,t]) => `<button class="opt" onclick="qa['${Q.k}']='${v}';quizPaso(${i+1})"><span>${e}</span>${t}</button>`).join("")}</div>`
+    + (i ? `<p style="margin-top:10px"><button class="link" onclick="quizPaso(${i-1})">← Volver</button></p>` : "");
+}
+function quizResultado(){
+  const rank = disp.map(p => ({ p, s: (PERFIL[p.id]?.estilo[qa.estilo]||0)*2 + (PERFIL[p.id]?.ocasion[qa.ocasion]||0) + (p.id==="rave"||p.id==="vulcan" ? 0.1 : 0) }))
+                   .sort((a,b) => b.s - a.s);
+  const top = rank[0].p, seg = rank[1].p;
+  const fmt = qa.formato === "nose" ? (qa.ocasion === "cita" ? "10" : "promo") : qa.formato;
+  const ocas = {verano:"el verano o el día a día", noche:"el carrete", colegio:"el colegio o la U", cita:"una cita"}[qa.ocasion];
+  const est = {fresco:"fresco", dulce:"dulce", madera:"amaderado", especiado:"especiado"}[qa.estilo];
+  let precio, titulo, accion;
+  if(fmt === "promo"){ precio = Math.min(PROMO_PRECIO, top.p5 + seg.p5); titulo = `${top.nombre} + ${seg.nombre}`; accion = `addPromoPar('${top.id}','${seg.id}',true)`; }
+  else { const ml = +fmt; precio = ml===5 ? top.p5 : top.p10; titulo = `${top.nombre} · ${ml} ml`; accion = `addItem('${top.id}',true,${ml})`; }
+  $("qbox").innerHTML = `<div class="qres"><img src="${top.img}" alt="Decant de ${top.nombre}" style="${top.contain?'object-fit:contain;padding:8px':''}">
+    <div><div class="qq" style="margin-bottom:4px">Tu perfume: ${titulo}</div>
+    <p class="why">Para ${ocas} y si te gusta lo ${est}: <b style="color:var(--cream)">${top.nombre}</b> — ${top.desc}${fmt==="promo"?` Y de segundo, ${seg.nombre}, para que compares.`:""}</p>
+    <p style="font-size:24px;font-weight:800;margin:10px 0">${clp(precio)}${fmt!=="promo"?` <span class="spr" style="font-size:14px">(${SPRAYS[+fmt]})</span>`:` <span class="spr" style="font-size:14px">promo 2 × 5 ml</span>`}</p>
+    <div class="cta" style="margin-top:6px"><button class="btn" onclick="${accion}">📲 Enviar pedido directo a Instagram DM</button></div>
+    <p style="margin-top:10px"><button class="link" onclick="qa={};quizPaso(0)">↻ Hacer el quiz de nuevo</button></p></div></div>`;
+}
+quizPaso(0);
 function addPromo(){
   const [a,b] = [$("p1").value, $("p2").value].sort();
   const ex = cart.find(x => x.tipo==="p" && x.a===a && x.b===b);
