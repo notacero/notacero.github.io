@@ -5,7 +5,13 @@ Los ves y les cambias el estado en **notacero.github.io/?admin=true**, con tu cl
 
 > Ojo: el pedido se guarda al apretar el botón, aunque el cliente después no mande el DM. Confírmalo siempre por Instagram.
 
-## Conectarlo (una sola vez, ~5 minutos, desde el PC)
+## Estado: CONECTADO (5-12-2026)
+
+- Hoja: **Pedidos Nota Cero** en tu Google Drive (pestañas "Pedidos" y "Clave panel").
+- Script: proyecto **Pedidos Nota Cero** en script.google.com (independiente de la hoja, porque con varias cuentas abiertas el de la hoja no abre).
+- Tu clave del panel está en la pestaña **Clave panel** de la hoja. Para cambiarla: en el script, elige `crearClave` y aprieta Ejecutar.
+
+## (Referencia) Cómo se conectó
 
 1. Entra a **sheets.new** con tu cuenta de Google (la de Nota Cero) y ponle de nombre **Pedidos Nota Cero**.
 2. Menú **Extensiones → Apps Script**.
