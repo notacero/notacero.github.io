@@ -145,6 +145,23 @@ footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--dim);fon
 .spr{font-size:11px;color:var(--dim);font-weight:400}
 .add2{margin-top:6px;width:100%;background:transparent;color:var(--cream);border:1px solid var(--line);border-radius:10px;padding:9px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
 nav.mini{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+/* admin */
+#admin{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;display:none}
+#admin .top{position:sticky;top:0;background:#111114;border-bottom:1px solid var(--line);padding:12px 0;z-index:2}
+#admin .top .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ad-stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ad-stats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.ped{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;display:grid;gap:6px}
+.ped .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ped .h b{font-size:17px}.ped .t{font-size:20px;font-weight:800;color:var(--gold2)}
+.ped .m{font-size:13px;color:var(--dim)}
+.ped .pr{white-space:pre-wrap;font-size:14px}
+.est{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.est button{border:1px solid var(--line);background:#0f0f12;color:var(--dim);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.est button.on[data-e="Pendiente"]{background:#3a300c;border-color:#c9a227;color:#ffe08a}
+.est button.on[data-e="En preparación"]{background:#0e2242;border-color:var(--blue);color:#a9ccff}
+.est button.on[data-e="Entregado"]{background:#0d2e1c;border-color:var(--green);color:#9ff0c0}
+.ad-warn{background:#2a1f0c;border:1px solid #6b5420;color:#f1d79a;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px}
 nav.mini a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--dim);text-decoration:none}
 </style>
 </head>
@@ -262,7 +279,8 @@ nav.mini a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6p
     <div id="items"></div>
     <div class="tot"><span>Total</span><span id="total">$0</span></div>
     <p class="note">El envío a domicilio se cobra aparte según la comuna.</p>
-    <div><label for="nombre">Tu nombre</label><input id="nombre" placeholder="Ej: Tomás" autocomplete="given-name"></div>
+    <div><label for="nombre">Tu nombre</label><input id="nombre" placeholder="Ej: Tomás" autocomplete="given-name" maxlength="60"></div>
+    <div><label for="igu">Tu Instagram (opcional)</label><input id="igu" placeholder="@tu_usuario" autocomplete="off" maxlength="40"></div>
     <div><label for="entrega">¿Cómo lo recibes?</label>
       <select id="entrega"><option>Punto en Metro (te digo estación)</option><option>En el colegio</option><option>Envío a domicilio</option></select></div>
     <div><label for="lugar">Comuna o estación de metro</label><input id="lugar" placeholder="Ej: Quilicura / Metro Los Libertadores"></div>
@@ -283,6 +301,21 @@ nav.mini a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6p
   <button class="btn alt" onclick="document.getElementById('modal').style.display='none'">Cerrar</button>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Panel admin: solo aparece con ?admin=true. La clave se revisa en Google (Apps Script), no aquí. -->
+<div id="admin" role="dialog" aria-modal="true" aria-label="Panel de pedidos">
+  <div class="top"><div class="wrap"><b style="font-size:18px">📋 Pedidos Nota Cero</b><span class="sp" style="flex:1"></span>
+    <select id="ad-filtro" style="width:auto" aria-label="Filtrar por estado"><option value="">Todos</option><option>Pendiente</option><option>En preparación</option><option>Entregado</option></select>
+    <button class="btn alt" style="padding:9px 14px" onclick="adCargar()">↻</button>
+    <button class="btn alt" style="padding:9px 14px" onclick="adSalir()">Salir</button></div></div>
+  <div class="wrap">
+    <div id="ad-login" style="max-width:360px;margin:40px auto;display:grid;gap:10px">
+      <label for="ad-key">Clave de administrador</label><input id="ad-key" type="password" autocomplete="current-password">
+      <button class="btn" onclick="adEntrar()">Entrar</button><p class="note" id="ad-err"></p>
+    </div>
+    <div id="ad-main" style="display:none"><div class="ad-stats" id="ad-stats"></div><div id="ad-list"></div></div>
+  </div>
+</div>
 
 <script>
 /* ===== CATÁLOGO: edita aquí precios, notas y stock (stock: true = disponible; notas = [salida, corazón, fondo]) ===== */
@@ -306,6 +339,8 @@ const PERFIL = {
 const SPRAYS = { 5:"65+ sprays", 10:"130+ sprays" };
 const PROMO_PRECIO = 8000;            // precio máximo de la promo 2 × 5 ml
 const INSTAGRAM = "notacero.decants"; // cuenta que recibe los pedidos
+// URL de la app web de Google Apps Script (ver GUIA_PEDIDOS.md). Vacío = modo prueba: los pedidos quedan solo en este navegador.
+const PEDIDOS_URL = "";
 /* ========================================================================= */
 
 const $ = (id) => document.getElementById(id);
@@ -416,7 +451,7 @@ document.addEventListener("keydown", e => { if(e.key !== "Escape") return; if($(
 function mensaje(){
   const ls = cart.map(x => { const l=line(x); return `• ${x.q} × ${l.t}${l.s?` (${l.s})`:""} = ${clp(l.unit*x.q)}`; }).join("\n");
   const pd = promoAuto();
-  return `¡Hola Nota Cero! Quiero hacer este pedido:\n${ls}${pd>0?`\n• Promo Navidad aplicada: −${clp(pd)}`:""}\nTotal: ${clp(total())}\n\nNombre: ${$("nombre").value||"-"}\nEntrega: ${$("entrega").value}\nComuna/estación: ${$("lugar").value||"-"}\nPago: ${$("pago").value}${$("coment").value?`\nComentario: ${$("coment").value}`:""}`;
+  return `¡Hola Nota Cero! Quiero hacer este pedido:\n${ls}${pd>0?`\n• Promo Navidad aplicada: −${clp(pd)}`:""}\nTotal: ${clp(total())}\n\nNombre: ${$("nombre").value||"-"}${$("igu").value.trim()?`\nInstagram: ${$("igu").value.trim()}`:""}\nEntrega: ${$("entrega").value}\nComuna/estación: ${$("lugar").value||"-"}\nPago: ${$("pago").value}${$("coment").value?`\nComentario: ${$("coment").value}`:""}`;
 }
 async function copiar(solo){
   const m = mensaje(); $("msg").textContent = m;
@@ -430,11 +465,82 @@ async function pedir(){
   if(!cart.length) return;
   if(!$("nombre").value.trim()){ $("nombre").focus(); toast("Pon tu nombre 🙂"); return; }
   await copiar(false);
+  registrarPedido();
   $("iglink").href = `https://ig.me/m/${INSTAGRAM}`;
   $("modal").style.display = "flex";
   window.open(`https://ig.me/m/${INSTAGRAM}`, "_blank", "noopener");
 }
 render();
+
+/* ===== REGISTRO DE PEDIDOS + PANEL ADMIN ===== */
+const ESTADOS = [["Pendiente","🟡"],["En preparación","🔵"],["Entregado","🟢"]];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function datosPedido(){
+  return {
+    nombre: $("nombre").value.trim(), ig: $("igu").value.trim(),
+    productos: cart.map(x => { const l=line(x); return `${x.q} × ${l.t}${l.s?` (${l.s})`:""}`; }).join("\n") + (promoAuto()>0 ? `\nPromo aplicada −${clp(promoAuto())}` : ""),
+    total: total(), entrega: $("entrega").value, lugar: $("lugar").value.trim(), pago: $("pago").value, coment: $("coment").value.trim(),
+  };
+}
+const localPedidos = () => { try { return JSON.parse(localStorage.getItem("nc_pedidos") || "[]"); } catch(e) { return []; } };
+function registrarPedido(){
+  const d = datosPedido();
+  if(PEDIDOS_URL){
+    // text/plain evita el "preflight" de CORS; Apps Script lee e.postData.contents
+    fetch(PEDIDOS_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(d) }).catch(()=>{});
+  } else {
+    const ps = localPedidos();
+    ps.unshift({ id: Math.random().toString(36).slice(2,10), fecha: new Date().toISOString(), nombre:d.nombre, instagram:d.ig, productos:d.productos, total:d.total, entrega:d.entrega, lugar:d.lugar, pago:d.pago, comentario:d.coment, estado:"Pendiente" });
+    try { localStorage.setItem("nc_pedidos", JSON.stringify(ps.slice(0,200))); } catch(e) {}
+  }
+}
+let adKey = "", adData = [];
+const adSS = { get(){ try { return sessionStorage.getItem("nc_admin") || ""; } catch(e) { return ""; } }, set(v){ try { v ? sessionStorage.setItem("nc_admin", v) : sessionStorage.removeItem("nc_admin"); } catch(e) {} } };
+function adAbrir(){ $("admin").style.display = "block"; document.body.style.overflow = "hidden"; adKey = adSS.get(); if(adKey || !PEDIDOS_URL) adCargar(); else $("ad-key").focus(); }
+function adSalir(){ adSS.set(""); adKey = ""; history.replaceState(null, "", location.pathname); $("admin").style.display = "none"; document.body.style.overflow = ""; }
+function adEntrar(){ adKey = $("ad-key").value; adCargar(); }
+async function adGet(params){
+  const u = new URL(PEDIDOS_URL); Object.entries({ key: adKey, ...params }).forEach(([k,v]) => u.searchParams.set(k, v));
+  const r = await fetch(u.toString()); return r.json();
+}
+async function adCargar(){
+  $("ad-err").textContent = "";
+  if(!PEDIDOS_URL){ adData = localPedidos(); return adMostrar(true); }
+  if(!adKey){ $("ad-login").style.display = "grid"; $("ad-main").style.display = "none"; return; }
+  $("ad-err").textContent = "Cargando…";
+  try {
+    const j = await adGet({});
+    if(!j.ok){ adSS.set(""); adKey = ""; $("ad-login").style.display = "grid"; $("ad-main").style.display = "none"; $("ad-err").textContent = j.error === "clave" ? "Clave incorrecta." : "Error: " + j.error; return; }
+    adSS.set(adKey); adData = j.pedidos; adMostrar(false);
+  } catch(e) { $("ad-err").textContent = "No se pudo conectar con la hoja de pedidos."; }
+}
+function adMostrar(local){
+  $("ad-login").style.display = "none"; $("ad-main").style.display = "block";
+  const f = $("ad-filtro").value, cnt = (e) => adData.filter(p => p.estado === e).length;
+  const porCobrar = adData.filter(p => p.estado !== "Entregado").reduce((s,p) => s + (+p.total || 0), 0);
+  $("ad-stats").innerHTML = ESTADOS.map(([e,i]) => `<span>${i} ${e}: <b>${cnt(e)}</b></span>`).join("") + `<span>💰 Por cobrar/entregar: <b>${clp(porCobrar)}</b></span>`;
+  const lista = adData.filter(p => !f || p.estado === f);
+  $("ad-list").innerHTML = (local ? `<div class="ad-warn">⚠️ Modo prueba: la hoja de Google todavía no está conectada, así que aquí solo ves los pedidos hechos desde <b>este</b> navegador. Sigue GUIA_PEDIDOS.md para ver los de todos los clientes.</div>` : "")
+    + (lista.length ? lista.map(p => {
+      const ig = String(p.instagram || "").replace(/^@/, "");
+      const igLink = /^[A-Za-z0-9._]{1,30}$/.test(ig) ? ` · <a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>` : (ig ? ` · ${esc(p.instagram)}` : "");
+      return `<article class="ped"><div class="h"><b>${esc(p.nombre || "Sin nombre")}${igLink}</b><span class="t">${clp(+p.total || 0)}</span></div>
+      <div class="pr">${esc(p.productos)}</div>
+      <div class="m">🚚 ${esc(p.entrega)}${p.lugar ? " · " + esc(p.lugar) : ""} · 💳 ${esc(p.pago)} · 🕒 ${esc(new Date(p.fecha).toLocaleString("es-CL", {dateStyle:"short", timeStyle:"short"}))}</div>
+      ${p.comentario ? `<div class="m">💬 ${esc(p.comentario)}</div>` : ""}
+      <div class="est">${ESTADOS.map(([e,i]) => `<button data-e="${e}" class="${p.estado === e ? "on" : ""}" onclick="adEstado('${String(p.id).replace(/[^A-Za-z0-9-]/g, "")}','${e}',this)">${i} ${e}</button>`).join("")}</div></article>`;
+    }).join("") : `<p class="empty">No hay pedidos${f ? " en este estado" : " todavía"}.</p>`);
+}
+async function adEstado(id, estado, btn){
+  const p = adData.find(x => String(x.id) === id); if(!p) return;
+  const antes = p.estado; p.estado = estado; adMostrar(!PEDIDOS_URL);
+  if(!PEDIDOS_URL){ const ps = localPedidos(); const q = ps.find(x => x.id === id); if(q){ q.estado = estado; localStorage.setItem("nc_pedidos", JSON.stringify(ps)); } return; }
+  try { const j = await adGet({ action:"estado", id, estado }); if(!j.ok) throw 0; toast("✓ " + estado); }
+  catch(e){ p.estado = antes; adMostrar(false); toast("No se pudo guardar el estado"); }
+}
+$("ad-filtro").addEventListener("change", () => adMostrar(!PEDIDOS_URL));
+$("ad-key").addEventListener("keydown", e => { if(e.key === "Enter") adEntrar(); });
+if(new URLSearchParams(location.search).has("admin")) adAbrir();
 </script>
 </body>
 </html>
