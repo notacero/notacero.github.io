@@ -9,8 +9,11 @@ const HOJA = 'Pedidos';
 const COLS = ['id', 'fecha', 'nombre', 'instagram', 'productos', 'total', 'entrega', 'lugar', 'pago', 'comentario', 'estado'];
 const ESTADOS = ['Pendiente', 'En preparación', 'Entregado'];
 
+// ID de la hoja "Pedidos Nota Cero" (proyecto independiente: con varias cuentas de Google abiertas, el Apps Script de la hoja no abre)
+const HOJA_ID = '1XZ9ffQDAy_uF8UMo-s4S49bKru-kDY6w732E7i-A7xg';
+
 function hoja_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(HOJA_ID);
   let sh = ss.getSheetByName(HOJA);
   if (!sh) { sh = ss.insertSheet(HOJA); sh.appendRow(COLS); sh.setFrozenRows(1); }
   return sh;
@@ -39,7 +42,8 @@ function doGet(e) {
   const sh = hoja_();
   if (p.action === 'estado') {
     if (ESTADOS.indexOf(p.estado) < 0) return json_({ ok: false, error: 'estado' });
-    const ids = sh.getRange(2, 1, Math.max(0, sh.getLastRow() - 1), 1).getValues();
+    if (sh.getLastRow() < 2) return json_({ ok: false, error: 'no existe' });
+    const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
     for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === p.id) { sh.getRange(i + 2, 11).setValue(p.estado); return json_({ ok: true }); }
     return json_({ ok: false, error: 'no existe' });
   }
@@ -47,3 +51,6 @@ function doGet(e) {
   const pedidos = filas.map(r => { const o = {}; COLS.forEach((c, i) => o[c] = r[i] instanceof Date ? r[i].toISOString() : r[i]); return o; }).reverse();
   return json_({ ok: true, pedidos: pedidos });
 }
+
+/** Ejecútala una vez desde el editor para autorizar el acceso a la hoja y crear la pestaña Pedidos */
+function prepararHoja() { hoja_(); }
